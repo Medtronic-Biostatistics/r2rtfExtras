@@ -9,3 +9,4 @@
 ^vignettes/figures.Rmd$
 ^vignettes/tables.Rmd$
 ^vignettes/extras.Rmd$
+^_updates\.md$

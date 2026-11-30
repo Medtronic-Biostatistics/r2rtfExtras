@@ -4,6 +4,9 @@
 #'   for outputting a plot object to RTF. 
 #'
 #' @param plot_obj plot object. An object of class `ggplot` or `recordedplot`.
+#'   `ggplot` objects are rendered with \code{ggplot2::ggsave()}; `recordedplot` objects
+#'   (e.g., from \code{grDevices::recordPlot()}) are rendered with \code{grDevices::png()}
+#'   and \code{grDevices::replayPlot()}.
 #' 
 #' @param file_name character. File path where the RTF file will be saved. Required.
 #'   Strongly suggested to not include spaces in the file name to avoid issues with the bookmark functionality.
@@ -28,9 +31,9 @@
 #'   
 #' @param font_size_header numeric. Font size for the header and footer text. Default is 10.
 #' 
-#' @param fig_width numeric. Width of the figure in inches. Default is 5.
+#' @param fig_width numeric. Width of the figure in inches. Must be a single positive number. Default is 5.
 #' 
-#' @param fig_height numeric. Height of the figure in inches. Default is 5.
+#' @param fig_height numeric. Height of the figure in inches. Must be a single positive number. Default is 5.
 #' 
 #' @param orientation character. Orientation of the page. Must be one of "portrait" or "landscape".
 #'   Default is "landscape".
@@ -71,8 +74,26 @@
 #'            fig_height      = 3.2,
 #'            output          = FALSE)
 #' 
+#' # Base R plot captured with recordPlot()
+#' grDevices::pdf(NULL)
+#' grDevices::dev.control("enable")
+#' plot(mtcars$mpg, mtcars$disp, pch = 16)
+#' plt_record <- grDevices::recordPlot()
+#' invisible(grDevices::dev.off())
+#' 
+#' fig_to_rtf(plot_obj        = plt_record,
+#'            file_name       = "MyRecordedFigure.rtf", 
+#'            figure_title    = "Figure 2. My recorded figure",
+#'            footer_snapshot = "Analysis 2025", 
+#'            path_program    = "C:\\\\program\\\\path\\\\code.r",
+#'            fig_width       = 7, 
+#'            fig_height      = 5,
+#'            output          = FALSE)
+#' 
 #' @importFrom ggplot2 ggsave
-#' @importFrom r2rtf rtf_read_figure rtf_figure
+#' @importFrom r2rtf rtf_read_figure rtf_figure rtf_page rtf_title rtf_page_header rtf_page_footer rtf_encode write_rtf
+#' @importFrom tools file_path_sans_ext
+#' @importFrom grDevices png dev.off replayPlot
 #'
 #' @export
 fig_to_rtf <- function(plot_obj, file_name, 
@@ -100,7 +121,7 @@ fig_to_rtf <- function(plot_obj, file_name,
   if(missing(path_program)) stop("Path to program 'path_program' is required.")  
   
   # Check class
-  if(!("ggplot" %in% class(plot_obj) | "recordedplot" %in% class(plot_obj))){
+  if(!inherits(plot_obj, c("ggplot", "recordedplot"))){
     stop("Plot object 'plot_obj' must be of class 'ggplot' or 'recordedplot'.")
   }
   
@@ -109,6 +130,8 @@ fig_to_rtf <- function(plot_obj, file_name,
   orientation <- .check_orientation(orientation)
   .check_title_as_heading(title_as_heading)
   .check_margin(margin)
+  .check_fig_dim(fig_width, "fig_width")
+  .check_fig_dim(fig_height, "fig_height")
   
   # Set-up defaults if not entered
   if(missing(org)) org <- ""
@@ -119,12 +142,19 @@ fig_to_rtf <- function(plot_obj, file_name,
   # Write figure to temp png
   #-----------------------------------------------------------------------------
   filename <- tempfile(fileext = ".png")
-  ggsave(filename = filename, 
-         plot     = plot_obj,
-         width    = fig_width,
-         height   = fig_height,
-         units    = "in",
-         dpi      = 300)
+  on.exit(unlink(filename), add = TRUE)
+  
+  # Check recordedplot first: ggsave() cannot render it, even if it also carries a ggplot class
+  if(inherits(plot_obj, "recordedplot")){
+    .write_recordedplot_png(plot_obj, filename, fig_width, fig_height)
+  } else{
+    ggsave(filename = filename, 
+           plot     = plot_obj,
+           width    = fig_width,
+           height   = fig_height,
+           units    = "in",
+           dpi      = 300)
+  }
   
   #-----------------------------------------------------------------------------
   # Set-up page header and footer
@@ -174,7 +204,7 @@ fig_to_rtf <- function(plot_obj, file_name,
   
   if(title_as_heading %in% 1:4){
     # Check that title is bold, if not, raise error
-    if(attr(attr_title, "text_format")[1] != "b") stop("Table title must be bold to insert as heading.")
+    if(attr(attr_title, "text_format")[1] != "b") stop("Figure title must be bold to insert as heading.")
     
     # Insert a stylesheet defining heading style
     out <- rtf_insert_stylesheet_headings(out)
@@ -195,12 +225,19 @@ fig_to_rtf <- function(plot_obj, file_name,
     out <- rtf_bookmark(out, bookmark_name, bookmark_inc_title)
   }
   
-  # Cleanup
-  unlink(filename)
-  
   if(output){
     write_rtf(out, file = file_name)  
   } else{
     return(out)
   }
+}
+
+#' Render a recordedplot to PNG, always closing the device it opens
+#' @noRd
+.write_recordedplot_png <- function(plot_obj, filename, width, height) {
+  png(filename = filename, width = width, height = height, units = "in", res = 300)
+  dev <- grDevices::dev.cur()
+  on.exit(if (dev %in% grDevices::dev.list()) dev.off(dev), add = TRUE)
+  replayPlot(plot_obj)
+  invisible(filename)
 }

@@ -68,6 +68,48 @@ test_that("fig_to_rtf rejects margin of wrong length", {
   expect_error(call_fig_to_rtf(margin = c(1, 1, 1, 1)), "'margin' must be")
 })
 
+test_that("fig_to_rtf rejects non-plot objects", {
+  expect_error(call_fig_to_rtf(plot_obj = mtcars), "must be of class 'ggplot' or 'recordedplot'")
+})
+
+test_that("fig_to_rtf rejects invalid fig_width and fig_height", {
+  for (bad in list(0, -1, "5", NA_real_, c(1, 2))) {
+    expect_error(call_fig_to_rtf(fig_width = bad), "'fig_width' must be")
+    expect_error(call_fig_to_rtf(fig_height = bad), "'fig_height' must be")
+  }
+})
+
+# recordedplot support --------------------------------------------------------
+
+make_recorded_plot <- function() {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  grDevices::dev.control("enable")
+  plot(mtcars$mpg, mtcars$disp, pch = 16)
+  grDevices::recordPlot()
+}
+
+test_that("fig_to_rtf handles recordedplot input", {
+  rec <- make_recorded_plot()
+  rtf <- call_fig_to_rtf(plot_obj = rec)
+  expect_true(grepl("pngblip", paste(rtf$body, collapse = "")))
+  expect_true(grepl("bkmkstart MyFigure", paste(rtf$start, rtf$body)))
+})
+
+test_that("fig_to_rtf handles legacy recordedplot with added ggplot class", {
+  rec <- make_recorded_plot()
+  class(rec) <- c(class(rec), "ggplot")
+  rtf <- call_fig_to_rtf(plot_obj = rec)
+  expect_true(grepl("pngblip", paste(rtf$body, collapse = "")))
+})
+
+test_that("fig_to_rtf leaves no graphics device open for recordedplot", {
+  rec <- make_recorded_plot()
+  before <- grDevices::dev.list()
+  call_fig_to_rtf(plot_obj = rec)
+  expect_identical(grDevices::dev.list(), before)
+})
+
 # Output content --------------------------------------------------------------
 
 test_that("fig_to_rtf level 2 heading inserts", {

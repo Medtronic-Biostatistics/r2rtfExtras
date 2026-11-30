@@ -20,9 +20,9 @@ Depends:
 Imports:
     r2rtf,
     tools,
-    ggplot2
+    ggplot2,
+    grDevices
 Suggests:
-    grDevices,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)

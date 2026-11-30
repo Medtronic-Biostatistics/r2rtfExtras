@@ -26,7 +26,10 @@ fig_to_rtf(
 )
 }
 \arguments{
-\item{plot_obj}{plot object. An object of class `ggplot` or `recordedplot`.}
+\item{plot_obj}{plot object. An object of class `ggplot` or `recordedplot`.
+`ggplot` objects are rendered with \code{ggplot2::ggsave()}; `recordedplot` objects
+(e.g., from \code{grDevices::recordPlot()}) are rendered with \code{grDevices::png()}
+and \code{grDevices::replayPlot()}.}
 
 \item{file_name}{character. File path where the RTF file will be saved. Required.
 Strongly suggested to not include spaces in the file name to avoid issues with the bookmark functionality.}
@@ -51,9 +54,9 @@ See \code{r2rtf:::font_type()} for other options.}
 
 \item{font_size_header}{numeric. Font size for the header and footer text. Default is 10.}
 
-\item{fig_width}{numeric. Width of the figure in inches. Default is 5.}
+\item{fig_width}{numeric. Width of the figure in inches. Must be a single positive number. Default is 5.}
 
-\item{fig_height}{numeric. Height of the figure in inches. Default is 5.}
+\item{fig_height}{numeric. Height of the figure in inches. Must be a single positive number. Default is 5.}
 
 \item{orientation}{character. Orientation of the page. Must be one of "portrait" or "landscape".
 Default is "landscape".}
@@ -98,6 +101,22 @@ fig_to_rtf(plot_obj        = plt,
            path_output     = "C:\\\\\\\\output\\\\\\\\path\\\\\\\\MyFigure.rtf",
            fig_width       = 7, 
            fig_height      = 3.2,
+           output          = FALSE)
+
+# Base R plot captured with recordPlot()
+grDevices::pdf(NULL)
+grDevices::dev.control("enable")
+plot(mtcars$mpg, mtcars$disp, pch = 16)
+plt_record <- grDevices::recordPlot()
+invisible(grDevices::dev.off())
+
+fig_to_rtf(plot_obj        = plt_record,
+           file_name       = "MyRecordedFigure.rtf", 
+           figure_title    = "Figure 2. My recorded figure",
+           footer_snapshot = "Analysis 2025", 
+           path_program    = "C:\\\\\\\\program\\\\\\\\path\\\\\\\\code.r",
+           fig_width       = 7, 
+           fig_height      = 5,
            output          = FALSE)
 
 }

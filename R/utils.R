@@ -53,3 +53,11 @@
   }
   invisible(margin)
 }
+
+#' @noRd
+.check_fig_dim <- function(x, arg) {
+  if (!is.numeric(x) || length(x) != 1 || !is.finite(x) || x <= 0) {
+    stop("'", arg, "' must be a single positive number.")
+  }
+  invisible(x)
+}
