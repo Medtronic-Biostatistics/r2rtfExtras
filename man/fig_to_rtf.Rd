@@ -55,20 +55,20 @@ See \code{r2rtf:::font_type()} for other options.}
 
 \item{fig_height}{numeric. Height of the figure in inches. Default is 5.}
 
-\item{orientation}{character. Orientation of the page, either "portrait" or "landscape". Default is "landscape".}
+\item{orientation}{character. Orientation of the page. Must be one of "portrait" or "landscape".
+Default is "landscape".}
 
-\item{margin}{numeric vector. The value sets left, right, top, bottom, header and footer margin in order.
-Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.}
+\item{margin}{numeric vector of length 6. The value sets left, right, top, bottom, header and footer
+margin in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.}
 
-\item{title_as_heading}{numeric. If non-missing, the table title will be inserted as a Word heading style.
-Expected input is a value of 1, 2, 3, or 4. Default is 2. If no title style desired, set to 0 
-or do not specify in the function call.}
+\item{title_as_heading}{numeric. Word heading level for the figure title. Must be 0 (no heading)
+or one of 1, 2, 3, or 4. Default is 2.}
 
 \item{bookmark}{logical. If TRUE, a bookmark will be created in the RTF file with the same name as the 
 file (without extension).}
 
 \item{bookmark_inc_title}{logical. If TRUE, the bookmark will be placed in the RTF file 
-such that the title of the table is included. Otherwise, the title is excluded. Default is FALSE.}
+such that the title of the figure is included. Otherwise, the title is excluded. Default is FALSE.}
 
 \item{output}{logical. If TRUE, the RTF file will be written to the location specified in \code{file_name}.
 Otherwise, the RTF object is returned. Default is TRUE.}

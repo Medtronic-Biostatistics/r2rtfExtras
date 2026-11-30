@@ -32,20 +32,20 @@
 #' 
 #' @param fig_height numeric. Height of the figure in inches. Default is 5.
 #' 
-#' @param orientation character. Orientation of the page, either "portrait" or "landscape". Default is "landscape".
+#' @param orientation character. Orientation of the page. Must be one of "portrait" or "landscape".
+#'   Default is "landscape".
 #'  
-#' @param margin numeric vector. The value sets left, right, top, bottom, header and footer margin in order.
-#'   Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.
+#' @param margin numeric vector of length 6. The value sets left, right, top, bottom, header and footer
+#'   margin in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.
 #' 
-#' @param title_as_heading numeric. If non-missing, the table title will be inserted as a Word heading style.
-#'   Expected input is a value of 1, 2, 3, or 4. Default is 2. If no title style desired, set to 0 
-#'   or do not specify in the function call.
+#' @param title_as_heading numeric. Word heading level for the figure title. Must be 0 (no heading)
+#'   or one of 1, 2, 3, or 4. Default is 2.
 #'  
 #' @param bookmark logical. If TRUE, a bookmark will be created in the RTF file with the same name as the 
 #'   file (without extension).
 #' 
 #' @param bookmark_inc_title logical. If TRUE, the bookmark will be placed in the RTF file 
-#'   such that the title of the table is included. Otherwise, the title is excluded. Default is FALSE.
+#'   such that the title of the figure is included. Otherwise, the title is excluded. Default is FALSE.
 #'   
 #' @param output logical. If TRUE, the RTF file will be written to the location specified in \code{file_name}.
 #'   Otherwise, the RTF object is returned. Default is TRUE.
@@ -90,17 +90,14 @@ fig_to_rtf <- function(plot_obj, file_name,
                        output=TRUE){
   
   #-----------------------------------------------------------------------------
-  # Get call and check inputs
+  # Check inputs
   #-----------------------------------------------------------------------------
-  m  <- match.call()
-  mn <- names(m)
-  
   # Return error if required values not entered
-  if(!"plot_obj" %in% mn) stop("Plot object 'plot_obj' is required.")
-  if(!"file_name" %in% mn) stop("File save path 'file_name' is required.")  
-  if(!"figure_title" %in% mn) stop("Figure title 'figure_title' is required.")  
-  if(!"footer_snapshot" %in% mn) stop("Footer snapshot 'footer_snapshot' is required.")  
-  if(!"path_program" %in% mn) stop("Path to program 'path_program' is required.")  
+  if(missing(plot_obj)) stop("Plot object 'plot_obj' is required.")
+  if(missing(file_name)) stop("File save path 'file_name' is required.")  
+  if(missing(figure_title)) stop("Figure title 'figure_title' is required.")  
+  if(missing(footer_snapshot)) stop("Footer snapshot 'footer_snapshot' is required.")  
+  if(missing(path_program)) stop("Path to program 'path_program' is required.")  
   
   # Check class
   if(!("ggplot" %in% class(plot_obj) | "recordedplot" %in% class(plot_obj))){
@@ -109,11 +106,14 @@ fig_to_rtf <- function(plot_obj, file_name,
   
   # Return error if incorrect values entered
   if(!font_family %in% 1:10) stop("Invalid font_family entered. See r2rtf:::font_type() for valid options.")
+  orientation <- .check_orientation(orientation)
+  .check_title_as_heading(title_as_heading)
+  .check_margin(margin)
   
   # Set-up defaults if not entered
-  if(!"org" %in% mn) org <- ""
-  if(!"header_page" %in% mn) header_page <- ""
-  if(!"path_output" %in% mn) path_output <- gsub("\\", "\\\\", normalizePath(file_name,mustWork=FALSE), fixed=TRUE)
+  if(missing(org)) org <- ""
+  if(missing(header_page)) header_page <- ""
+  if(missing(path_output)) path_output <- .default_path_output(file_name)
 
   #-----------------------------------------------------------------------------
   # Write figure to temp png
@@ -127,25 +127,11 @@ fig_to_rtf <- function(plot_obj, file_name,
          dpi      = 300)
   
   #-----------------------------------------------------------------------------
-  # Set-up page header
+  # Set-up page header and footer
   #-----------------------------------------------------------------------------
-  header_page <- c(paste0(org, " \\tab Page \\pagenumber of \\pagefield"),
-                   header_page)
-  
-  # Get twips (1440 twips/inch) to right-align the page number in header
-  hdr_margin <- ifelse(orientation == "portrait", 8.5, 11)-margin[1]-margin[2]
-  hdr_twips  <- hdr_margin * 1440
-  
-  #-----------------------------------------------------------------------------
-  # Set-up page footer
-  #-----------------------------------------------------------------------------
-  footer_line0  <- paste("Created on:",
-                         toupper(paste(format(Sys.time(), "%d%b%Y %H:%M:%S %Z"))))
-  footer_line_1 <- paste0("DB lock (snapshot): ", footer_snapshot,
-                          " \\tab ",footer_line0)
-  footer_line_2 <- paste0("Program name: ", path_program)
-  footer_line_3 <- paste0("Output name: ", path_output)
-  footer_page   <- c(footer_line_1, footer_line_2, footer_line_3)
+  header_page <- .build_header_lines(org, header_page)
+  hdr_twips   <- .calc_hdr_twips(orientation, margin)
+  footer_page <- .build_footer_lines(footer_snapshot, path_program, path_output)
   
   out <- rtf_read_figure(filename)
   

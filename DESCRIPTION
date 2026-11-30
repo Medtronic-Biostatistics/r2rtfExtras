@@ -1,7 +1,7 @@
 Package: r2rtfExtras
 Type: Package
 Title: Extending 'r2rtf' for RTF Generation
-Version: 0.1.0
+Version: 1.0.0
 Authors@R: c(
     person("Donnie", "Musgrove",
       email = "donniemusgrove@gmail.com",
@@ -29,5 +29,5 @@ Suggests:
 Encoding: UTF-8
 VignetteBuilder: knitr
 LazyData: true
-RoxygenNote: 7.3.2
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0

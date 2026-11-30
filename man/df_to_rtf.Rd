@@ -57,7 +57,8 @@ must equal number of columns in \code{df}. Required.}
 Optional. Only used if \code{header_table0} is entered. The total sum of 
 \code{col_widths0} must equal the total sum of \code{col_widths1}.}
 
-\item{col_widths1}{numeric vector. Relative widths for the column headers.}
+\item{col_widths1}{numeric vector. Relative widths for the column headers. Length of vector
+must equal number of columns in \code{df}. Default is equal widths.}
 
 \item{col_just0}{character vector. Justification for the column spanning header.
 Optional. Only used if \code{header_table0} is entered.}
@@ -70,7 +71,8 @@ Optional. Length of vector must equal number of columns in \code{df}.}
 \item{footnote_table}{character vector. Footnotes for the table, if any.}
 
 \item{cell_indents}{numeric vector. Indentation for each cell in the table, in twips. Default
-is 0, no indentation. \code{cell_indents} must be a vector of length \code{nrow(df)*ncol(df)}.
+is 0, no indentation. If supplied, \code{cell_indents} must be a vector of length
+\code{nrow(df)*ncol(df)}; otherwise an error is raised.
 The first value controls the indentation of the cell at row 1, column 1; the second value
 controls the indentation of the cell at row 1, column 2; and so on.}
 
@@ -92,14 +94,14 @@ column headers, and table footnote. Default is 10.}
 
 \item{col_header_bg_color}{character. Background color for the column header rows, default is \code{"gray94"}.}
 
-\item{orientation}{character. Orientation of the page, either "portrait" or "landscape". Default is "landscape".}
+\item{orientation}{character. Orientation of the page. Must be one of "portrait" or "landscape".
+Default is "landscape".}
 
-\item{margin}{numeric vector. The value sets left, right, top, bottom, header and footer margin in order.
-Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.}
+\item{margin}{numeric vector of length 6. The value sets left, right, top, bottom, header and footer
+margin in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.}
 
-\item{title_as_heading}{numeric. If non-missing, the table title will be inserted as a Word heading style.
-Expected input is a value of 1, 2, 3, or 4. Default is 2. If no title style desired, set to 0 
-or do not specify in the function call.}
+\item{title_as_heading}{numeric. Word heading level for the table title. Must be 0 (no heading)
+or one of 1, 2, 3, or 4. Default is 2.}
 
 \item{bookmark}{logical. If TRUE, a bookmark will be created in the RTF file with the same name as the 
 file (without extension).}

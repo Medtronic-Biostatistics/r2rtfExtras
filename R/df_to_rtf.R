@@ -22,7 +22,8 @@
 #'   Optional. Only used if \code{header_table0} is entered. The total sum of 
 #'   \code{col_widths0} must equal the total sum of \code{col_widths1}.
 #' 
-#' @param col_widths1 numeric vector. Relative widths for the column headers.
+#' @param col_widths1 numeric vector. Relative widths for the column headers. Length of vector
+#'   must equal number of columns in \code{df}. Default is equal widths.
 #' 
 #' @param col_just0 character vector. Justification for the column spanning header.
 #'   Optional. Only used if \code{header_table0} is entered.
@@ -35,7 +36,8 @@
 #' @param footnote_table character vector. Footnotes for the table, if any.
 #'
 #' @param cell_indents numeric vector. Indentation for each cell in the table, in twips. Default
-#'   is 0, no indentation. \code{cell_indents} must be a vector of length \code{nrow(df)*ncol(df)}.
+#'   is 0, no indentation. If supplied, \code{cell_indents} must be a vector of length
+#'   \code{nrow(df)*ncol(df)}; otherwise an error is raised.
 #'   The first value controls the indentation of the cell at row 1, column 1; the second value
 #'   controls the indentation of the cell at row 1, column 2; and so on.
 #'   
@@ -60,14 +62,14 @@
 #'   
 #' @param col_header_bg_color character. Background color for the column header rows, default is \code{"gray94"}. 
 #'   
-#' @param orientation character. Orientation of the page, either "portrait" or "landscape". Default is "landscape".
+#' @param orientation character. Orientation of the page. Must be one of "portrait" or "landscape".
+#'   Default is "landscape".
 #'  
-#' @param margin numeric vector. The value sets left, right, top, bottom, header and footer margin in order.
-#'   Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.
+#' @param margin numeric vector of length 6. The value sets left, right, top, bottom, header and footer
+#'   margin in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.
 #' 
-#' @param title_as_heading numeric. If non-missing, the table title will be inserted as a Word heading style.
-#'   Expected input is a value of 1, 2, 3, or 4. Default is 2. If no title style desired, set to 0 
-#'   or do not specify in the function call.
+#' @param title_as_heading numeric. Word heading level for the table title. Must be 0 (no heading)
+#'   or one of 1, 2, 3, or 4. Default is 2.
 #' 
 #' @param bookmark logical. If TRUE, a bookmark will be created in the RTF file with the same name as the 
 #'   file (without extension).
@@ -135,66 +137,61 @@ df_to_rtf <- function(df, file_name, org, header_page, table_title,
                       output=TRUE){
   
   #-----------------------------------------------------------------------------
-  # Get call and check inputs
+  # Check inputs
   #-----------------------------------------------------------------------------
-  m  <- match.call()
-  mn <- names(m)
-  
   # Check if colspans were entered
-  has_colspans <- "header_table0" %in% mn
+  has_colspans <- !missing(header_table0)
   
   # Return error of required values not entered
-  if(!"df" %in% mn) stop("Dataframe 'df' is required.")
-  if(!"file_name" %in% mn) stop("File save path 'file_name' is required.")  
-  if(!"table_title" %in% mn) stop("Table caption 'table_title' is required.")  
-  if(!"footer_snapshot" %in% mn) stop("Footer snapshot 'footer_snapshot' is required.")  
-  if(!"path_program" %in% mn) stop("Path to program 'path_program' is required.")  
+  if(missing(df)) stop("Dataframe 'df' is required.")
+  if(missing(file_name)) stop("File save path 'file_name' is required.")  
+  if(missing(table_title)) stop("Table caption 'table_title' is required.")  
+  if(missing(footer_snapshot)) stop("Footer snapshot 'footer_snapshot' is required.")  
+  if(missing(path_program)) stop("Path to program 'path_program' is required.")  
   
   # Return error if incorrect values entered
   if(!font_family %in% 1:10) stop("Invalid font_family entered. See r2rtf:::font_type() for valid options.")
+  orientation <- .check_orientation(orientation)
+  .check_title_as_heading(title_as_heading)
+  .check_margin(margin)
+  if(!missing(header_table1) && length(header_table1) != ncol(df)){
+    stop("Length of 'header_table1' must equal number of columns in 'df' (", ncol(df), ").")
+  }
+  if(!missing(col_widths1) && length(col_widths1) != ncol(df)){
+    stop("Length of 'col_widths1' must equal number of columns in 'df' (", ncol(df), ").")
+  }
+  if(!missing(cell_indents) && length(cell_indents) != nrow(df) * ncol(df)){
+    stop("Length of 'cell_indents' must equal nrow(df) * ncol(df) (", nrow(df) * ncol(df), ").")
+  }
   
   # Set-up defaults if not entered
-  if(!"org" %in% mn) org <- ""
-  if(!"header_page" %in% mn) header_page <- ""
-  if(!"header_table1" %in% mn) header_table1 <- names(df)
-  if(!"col_widths1" %in% mn) col_widths1 <- rep(1, ncol(df))
-  if(!"col_just1" %in% mn) col_just1 <- rep("l",length(col_widths1))
-  if(!"border_top1" %in% mn) border_top1 <- rep("single",length(col_widths1))
-  if(!"cell_indents" %in% mn) cell_indents <- rep(0,nrow(df)*ncol(df))
-  if(!"footnote_table" %in% mn) footnote_table <- NULL
-  if(!"path_output" %in% mn) path_output <- gsub("\\", "\\\\", normalizePath(file_name,mustWork=FALSE), fixed=TRUE)
+  if(missing(org)) org <- ""
+  if(missing(header_page)) header_page <- ""
+  if(missing(header_table1)) header_table1 <- names(df)
+  if(missing(col_widths1)) col_widths1 <- rep(1, ncol(df))
+  if(missing(col_just1)) col_just1 <- rep("l",length(col_widths1))
+  if(missing(border_top1)) border_top1 <- rep("single",length(col_widths1))
+  if(missing(cell_indents)) cell_indents <- rep(0,nrow(df)*ncol(df))
+  if(missing(footnote_table)) footnote_table <- NULL
+  if(missing(path_output)) path_output <- .default_path_output(file_name)
 
   # Colspan-specific checks and defaults
   if(has_colspans){
     # Return error of required values not entered or entered incorrectly
-    if(!"col_widths0" %in% mn) stop("Column widths for spanning header 'col_widths0' is required.")
+    if(missing(col_widths0)) stop("Column widths for spanning header 'col_widths0' is required.")
     if(abs(sum(col_widths0) - sum(col_widths1)) > 1e-6) stop("Sum of 'col_widths0' must equal sum of 'col_widths1'.")  
     if(length(header_table0) > ncol(df)) stop("Length of 'header_table0' must be less than or equal to number of columns in 'df'.")
     
     # Set-up defaults if not entered
-    if(!"col_just0" %in% mn) col_just0 <- rep("l",length(col_widths0))
+    if(missing(col_just0)) col_just0 <- rep("l",length(col_widths0))
   }
   
   #-----------------------------------------------------------------------------
-  # Set-up page header
+  # Set-up page header and footer
   #-----------------------------------------------------------------------------
-  header_page <- c(paste0(org, " \\tab Page \\pagenumber of \\pagefield"),
-                   header_page)
-  
-  # Get twips (1440 twips/inch) to right-align the page number in header
-  hdr_margin <- ifelse(orientation == "portrait", 8.5, 11)-margin[1]-margin[2]
-  hdr_twips  <- hdr_margin * 1440
-  
-  #-----------------------------------------------------------------------------
-  # Set-up page footer
-  #-----------------------------------------------------------------------------
-  footer_line0  <- paste("Created on:",
-                         toupper(paste(format(Sys.time(), "%d%b%Y %H:%M:%S %Z"))))
-  footer_line_1 <- paste0("DB lock (snapshot): ", footer_snapshot,
-                          " \\tab ",footer_line0)
-  footer_line_2 <- paste0("Program name: ", path_program)
-  footer_line_3 <- paste0("Output name: ", path_output)
-  footer_page   <- c(footer_line_1, footer_line_2, footer_line_3)  
+  header_page <- .build_header_lines(org, header_page)
+  hdr_twips   <- .calc_hdr_twips(orientation, margin)
+  footer_page <- .build_footer_lines(footer_snapshot, path_program, path_output)
   
   out <- rtf_page(df,
                   orientation  = orientation,
