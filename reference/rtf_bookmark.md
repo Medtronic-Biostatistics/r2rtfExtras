@@ -23,11 +23,11 @@ rtf_bookmark(rtf, bookmark, inc_title = FALSE)
 - inc_title:
 
   logical. If TRUE, the bookmark will include the table or figure title.
-  Otherwise, if FALSE, the title will omitted. Default is FALSE.
+  Otherwise, if FALSE, the title will be omitted. Default is FALSE.
 
 ## Value
 
-The input RTF object with the modified start and end elements
+The input RTF object with the modified start and end elements.
 
 ## Details
 

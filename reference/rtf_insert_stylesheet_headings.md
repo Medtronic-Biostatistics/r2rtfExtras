@@ -1,4 +1,4 @@
-# Insert Stylesheet for Heading into an RTF file
+# Insert stylesheet for heading into an RTF file
 
 `rtf_insert_stylesheet_headings` inserts a stylesheet defining heading
 levels 1 through 4 into an RTF file created by

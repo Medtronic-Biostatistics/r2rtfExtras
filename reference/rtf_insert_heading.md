@@ -1,4 +1,4 @@
-# Transform RTF Title to Heading
+# Transform RTF title to heading
 
 `rtf_insert_heading` transforms the RTF title into a specified heading
 style.
@@ -30,12 +30,12 @@ rtf_insert_heading(rtf, heading_level, caption, font_family)
 
 ## Value
 
-The input RTF object with the modified body
+The input RTF object with the modified body.
 
 ## Details
 
 `rtf_insert_heading` modifies the RTF body to change the title into the
-specified heading style. Note that a stylesheet with defined heading
+specified heading style. Note that a stylesheet defining the heading
 level must be present and the title must be bold.
 
 ## Examples

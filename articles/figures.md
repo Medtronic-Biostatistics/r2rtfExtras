@@ -9,9 +9,10 @@ you will see.
 
 ## Get started
 
-First load the package and format some example data.
+First load the package and create an example plot.
 
 ``` r
+
 library(ggplot2)
 library(r2rtfExtras)
 
@@ -25,6 +26,7 @@ Next, we’ll use the `fig_to_rtf` function with defaults, providing only
 the minimally required arguments and figure size arguments.
 
 ``` r
+
 fig_to_rtf(plot_obj        = plt,
            file_name       = "MyFigure.rtf", 
            figure_title    = "Figure 1. My figure",
@@ -35,15 +37,15 @@ fig_to_rtf(plot_obj        = plt,
 ```
 
 It is also possible to output figures created using base R plotting
-capabilities. You can record the plot using
+capabilities. Record the plot using
 [`recordPlot()`](https://rdrr.io/r/grDevices/recordplot.html), a
-function from the `grDevices` packages, set the class, and output. An
-example is shown below.
+function from the `grDevices` package, and pass the resulting
+`recordedplot` object directly. An example is shown below.
 
 ``` r
+
 plot(mtcars$mpg, mtcars$disp, pch=16)
 plt_record <- recordPlot()
-class(plt_record) <- c(class(plt_record), "ggplot")
 
 fig_to_rtf(plot_obj        = plt_record,
            file_name       = "MyRecordedFigure.rtf", 

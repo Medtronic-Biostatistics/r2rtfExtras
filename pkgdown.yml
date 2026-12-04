@@ -1,12 +1,12 @@
-pandoc: 3.1.11
-pkgdown: 2.2.0
+pandoc: 3.8.3
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   extras: extras.html
   figures: figures.html
   r2rtfExtras-cran: r2rtfExtras-cran.html
   tables: tables.html
-last_built: 2026-04-15T00:28Z
+last_built: 2026-12-04T20:03Z
 urls:
   reference: https://medtronic-biostatistics.github.io/r2rtfExtras/reference
   article: https://medtronic-biostatistics.github.io/r2rtfExtras/articles

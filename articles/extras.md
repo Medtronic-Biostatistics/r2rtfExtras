@@ -19,7 +19,7 @@ These functions are used internally within the `df_to_rtf` and
 `fig_to_rtf` functions and can also be used independently for further
 customization of the RTF output. For users interested in the internal
 workings of these functions, the underlying code is readily available in
-the Github repository.
+the GitHub repository.
 
 ## rtf_bookmark()
 
@@ -33,8 +33,8 @@ auto-linked.
 
 The `rtf_bookmark` function also allows you to specify whether the
 bookmark should include the table or figure title. If `inc_title` is
-TRUE, the bookmark will be placed so that it includes the title and the
-table or figure, otherwise, if FALSE, the bookmark will only include the
+TRUE the bookmark will be placed so that it includes the title and the
+table or figure; otherwise, if FALSE, the bookmark will only include the
 table or figure content.
 
 When `inc_title` is FALSE, it is important to note that the function
@@ -49,7 +49,7 @@ The `rtf_insert_heading` function allows users to transform the table or
 figure title into a specified heading style. This is accomplished by
 first inserting a heading definition stylesheet into the RTF using
 [`rtf_insert_stylesheet_headings()`](https://medtronic-biostatistics.github.io/r2rtfExtras/reference/rtf_insert_stylesheet_headings.md).
-Next, `rtf_insert_heading` function uses a string match to find the
+Next, the `rtf_insert_heading` function uses a string match to find the
 title in the RTF body and inserts the corresponding heading level tag
 (e.g., `\s1` for heading level 1) before the title text.
 
@@ -77,24 +77,25 @@ line of the RTF page header or footer. This is useful for formatting the
 header and footer content, such as aligning page numbers or timestamps
 to the right.
 
-The function sets the tabstop at a location specified in twips (1 inch =
-1440 twips) using the `\tqr\tx n_twips` tag, where `n_twips` is replaced
-with the actual twips value; a little arithmetic is needed to align the
-tab to the right margin. The `type` argument specifies whether to modify
-the header or footer.
+The function sets the tab stop at a location specified in twips (1 inch
+= 1440 twips) using the `\tqr\tx n_twips` tag, where `n_twips` is
+replaced with the actual twips value; a little arithmetic is needed to
+align the tab to the right margin. The `type` argument specifies whether
+to modify the header or footer.
 
 It is assumed that the first line of the header or footer already
 contains a tab character, as is expected, for instance:
 
 ``` r
+
 hdr <- c("My Organization \\tab Page \\pagenumber of \\pagefield",
          "My Study Analysis")
 ```
 
-This will result in a page header with 2 lines:
+This will result in a page header with two lines:
 
-- Line 1: “My Organization” followed by a tab stop, then “Page X of Y”
-  (where X is the current page number and Y is the total number of
+- Line 1: “My Organization” followed by a tab character, then “Page X of
+  Y” (where X is the current page number and Y is the total number of
   pages).
 - Line 2: “My Study Analysis”.
 

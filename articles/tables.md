@@ -2,8 +2,8 @@
 
 ## Introduction
 
-This vignette demonstrates how to output dataframes to RTF using the
-`df_to_rtf` function. The `df_to_rtf` function takes a dataframe as
+This vignette demonstrates how to output data frames to RTF using the
+`df_to_rtf` function. The `df_to_rtf` function takes a data frame as
 input and outputs an RTF, the format of which is fairly opinionated, as
 you will see.
 
@@ -12,6 +12,7 @@ you will see.
 First load the package and format some example data.
 
 ``` r
+
 library(r2rtfExtras)
 
 df       <- mtcars[1:10,]
@@ -23,6 +24,7 @@ Next, we’ll use the `df_to_rtf` function with defaults, providing only
 the minimally required arguments.
 
 ``` r
+
 df_to_rtf(df              = df,
           file_name       = "MyTable.rtf",
           table_title     = "Table 1. MTCARS Dataset",
@@ -39,11 +41,12 @@ You should also notice in the output:
 
 - The page header is largely empty as it only includes the page number.
 - The table column names are not very informative.
-- The page footer Output Name is less than desirable.
+- The page footer output name is less than desirable.
 
 Let’s improve on these issues to generate a more informative RTF:
 
 ``` r
+
 df_to_rtf(df              = df,
           file_name       = "MyTableImproved.rtf",
           org             = "My Organization",
@@ -65,7 +68,7 @@ Finally, a few things that are not readily apparent. By default, the
   style of level 1 through 4.
 - A table title that is set to the heading style of level 2 by default
   and is recognized by Word.
-- Bookmark start and end tags around the table. Very useful for
+- Bookmark start and end tags around the table. This is very useful for
   auto-linking within other documents.
 
 ## Tables with column spanning headers
@@ -74,6 +77,7 @@ We can also output tables with column spanning headers. Let’s see how
 this works:
 
 ``` r
+
 df_to_rtf(df              = df,
           file_name       = "MyColSpanTable.rtf",
           org             = "My Organization",
@@ -113,6 +117,7 @@ What happens if the inputs are not quite consistent? Below, the
 row is not consistent with the spanning row.
 
 ``` r
+
 df_to_rtf(df              = df,
           file_name       = "MyColSpanTableProblem.rtf",
           org             = "My Organization",
@@ -131,8 +136,8 @@ df_to_rtf(df              = df,
           path_output     = "C:\\\\output\\\\path\\\\MyColSpanTableProblem.rtf")
 ```
 
-As you can see above, the spanning header row, Performance, has a right
-border that is sligthly misaligned due to inconsistency between the
+As you can see above, the spanning header, Performance, has a right
+border that is slightly misaligned due to inconsistency between the
 `col_widths0` and `col_widths1` arguments.
 
 For more information on inputs, check out the function documentation
