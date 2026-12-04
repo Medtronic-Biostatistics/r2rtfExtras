@@ -2,7 +2,7 @@
 % Please edit documentation in R/rtf_insert_heading.R
 \name{rtf_insert_heading}
 \alias{rtf_insert_heading}
-\title{Transform RTF Title to Heading}
+\title{Transform RTF title to heading}
 \usage{
 rtf_insert_heading(rtf, heading_level, caption, font_family)
 }
@@ -16,15 +16,15 @@ rtf_insert_heading(rtf, heading_level, caption, font_family)
 \item{font_family}{integer. The font family number used in the RTF.}
 }
 \value{
-The input RTF object with the modified body
+The input RTF object with the modified body.
 }
 \description{
 \code{rtf_insert_heading} transforms the RTF title into a specified heading style.
 }
 \details{
 \code{rtf_insert_heading} modifies the RTF body to change the title 
-  into the specified heading style. Note that a stylesheet 
-  with defined heading level must be present and the title must be bold.
+  into the specified heading style. Note that a stylesheet defining the heading 
+  level must be present and the title must be bold.
 }
 \examples{
 # Create a simple RTF object

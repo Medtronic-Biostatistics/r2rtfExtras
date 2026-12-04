@@ -46,7 +46,7 @@ left-aligned on the same line as the right-aligned page number. Default is "" (n
 
 \item{footer_snapshot}{character. Data snapshot used, placed in top row of the page footer. Required.}
 
-\item{path_program}{character. Path to the program that generated the table, e.g., "path/to/program.R",
+\item{path_program}{character. Path to the program that generated the figure, e.g., "path/to/program.R",
 placed in second row of the footer. Required.}
 
 \item{path_output}{character. Path to the output file, e.g., "path/to/output.rtf",
@@ -64,8 +64,8 @@ See \code{r2rtf:::font_type()} for other options.}
 \item{orientation}{character. Orientation of the page. Must be one of "portrait" or "landscape".
 Default is "landscape".}
 
-\item{margin}{numeric vector of length 6. The value sets left, right, top, bottom, header and footer
-margin in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.}
+\item{margin}{numeric vector of length 6. The values set left, right, top, bottom, header and footer
+margins in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.}
 
 \item{title_as_heading}{numeric. Word heading level for the figure title. Must be 0 (no heading)
 or one of 1, 2, 3, or 4. Default is 2.}
@@ -80,7 +80,7 @@ such that the title of the figure is included. Otherwise, the title is excluded.
 Otherwise, the RTF object is returned. Default is TRUE.}
 }
 \value{
-An RTF file, \code{file_name}.
+An RTF file \code{file_name} when \code{output} is TRUE, otherwise an RTF object is returned.
 }
 \description{
 \code{fig_to_rtf} is a convenience wrapper around \code{r2rtf} functionality
