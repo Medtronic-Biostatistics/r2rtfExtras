@@ -8,7 +8,7 @@
 #'   that does not contain spaces.
 #' 
 #' @param inc_title logical. If TRUE, the bookmark will include the table or figure title. 
-#'   Otherwise, if FALSE, the title will omitted. Default is FALSE.
+#'   Otherwise, if FALSE, the title will be omitted. Default is FALSE.
 #'  
 #' @details \code{rtf_bookmark} modifies the RTF to 
 #'   insert bookmark start and end tags within the document. The bookmark start tag 
@@ -16,7 +16,7 @@
 #'   or immediately before the table/figure content in the body (if \code{inc_title} 
 #'   is FALSE). The bookmark end tag is inserted at the beginning of the RTF end element.
 #'
-#' @returns The input RTF object with the modified start and end elements
+#' @returns The input RTF object with the modified start and end elements.
 #' 
 #' @examples
 #' # Create a simple RTF object

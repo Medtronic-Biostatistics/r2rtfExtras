@@ -89,7 +89,7 @@ test_that("df_to_rtf accepts cell_indents of correct length", {
 })
 
 test_that("df_to_rtf colspans work", {
-  expect_no_error(call_df_to_rtf(header_table0 = c(" ", "Cspan1", "CSpan2"),
+  expect_no_error(call_df_to_rtf(header_table0 = c(" ", "Cspan1", "Cspan2"),
                                  col_widths0   = c(3, 4, 4),
                                  col_just0     = c("l", "c", "c")))
 })

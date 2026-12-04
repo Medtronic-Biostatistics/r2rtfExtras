@@ -58,7 +58,7 @@ test_that("rtf_heading error when requested level missing from stylesheet", {
 
 # Heading insertion -----------------------------------------------------------
 
-test_that("rtf_heading correctly insert heading", {
+test_that("rtf_heading correctly inserts heading", {
   rtf <- rtf_insert_heading(rtf           = make_rtf(),
                             heading_level = 2,
                             caption       = caption,
@@ -112,7 +112,7 @@ test_that("rtf_heading tags every occurrence (e.g. repeated page titles)", {
   expect_equal(lengths(regmatches(out$body, gregexpr("\\s2{", out$body, fixed = TRUE))), 2)
 })
 
-test_that("rtf_heading quiet fail when heading not entered", {
+test_that("rtf_heading quietly fails when caption not entered", {
   rtf <- rtf_insert_heading(rtf           = make_rtf(),
                             heading_level = 2,
                             caption       = paste0("X", caption),

@@ -21,7 +21,7 @@ outputs an RTF, the format of which is fairly opinionated, as you will see.
 
 ## Get started
 
-First load the package and format some example data.
+First load the package and create an example plot.
 
 ```{r setup, message=FALSE, warning=FALSE, eval=FALSE}
 library(ggplot2)

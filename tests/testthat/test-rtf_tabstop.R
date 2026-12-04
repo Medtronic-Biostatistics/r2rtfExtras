@@ -19,7 +19,7 @@ test_that("rtf_tabstop error when wrong type", {
 })
 
 
-test_that("rtf_tabstop ", {
+test_that("rtf_tabstop bookmark insertion", {
   rtf <- list(
     start = "{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}",
     body = "{\\header\n{\\pard{Header Left \\tab Header Right}\\par}\n}{\\f0\\b RTF text.}",

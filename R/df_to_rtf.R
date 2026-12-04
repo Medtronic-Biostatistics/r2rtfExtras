@@ -1,22 +1,22 @@
-#' Output a dataframe to a table in RTF with opinionated formatting.
+#' Output a data frame to a table in RTF with opinionated formatting.
 #' 
 #' \code{df_to_rtf} is a convenience wrapper around \code{r2rtf} functionality
-#'   for outputting an RTF table, and optionally with at least one colspan in the column headers. 
+#'   for outputting an RTF table, optionally with one or more column-spanning headers. 
 #'
-#' @param df data.frame. Dataframe to be output to RTF. Required.
+#' @param df data.frame. Data frame to be output to RTF. Required.
 #' 
 #' @param file_name character. File path where the RTF file will be saved. Required.
-#'   Strongly suggested to not include spaces in the file name to avoid issues with the bookmark functionality.
+#'   It is recommended to not include spaces in the file name to avoid issues with the bookmark functionality.
 #'
 #' @param header_page character. Header text for the page, typically the name of the study.
 #' 
 #' @param table_title character. Title of the table, the table caption. Required.
 #' 
 #' @param header_table0 character vector. Column spanning header for the table. Length of vector
-#'   must be less than number of columns in \code{df}. Optional. 
+#'   should be less than number of columns in \code{df}. Optional. 
 #' 
 #' @param header_table1 character vector. Column headers for the table. Length of vector
-#'  must equal number of columns in \code{df}. Required.
+#'  must equal number of columns in \code{df}.
 #' 
 #' @param col_widths0 numeric vector. Relative widths for the column spanning header.
 #'   Optional. Only used if \code{header_table0} is entered. The total sum of 
@@ -37,9 +37,9 @@
 #'
 #' @param cell_indents numeric vector. Indentation for each cell in the table, in twips. Default
 #'   is 0, no indentation. If supplied, \code{cell_indents} must be a vector of length
-#'   \code{nrow(df)*ncol(df)}; otherwise an error is raised.
-#'   The first value controls the indentation of the cell at row 1, column 1; the second value
-#'   controls the indentation of the cell at row 1, column 2; and so on.
+#'   \code{nrow(df)*ncol(df)}; or a matrix with same dimensions as \code{df}.
+#'   With vector input, the first value controls the indentation of the cell at row 1, column 1; 
+#'   the second value controls the indentation of the cell at row 1, column 2; and so on.
 #'   
 #' @param footer_snapshot character. Data snapshot used, placed in top row of the page footer. Required.
 #' 
@@ -69,8 +69,8 @@
 #' @param orientation character. Orientation of the page. Must be one of "portrait" or "landscape".
 #'   Default is "landscape".
 #'  
-#' @param margin numeric vector of length 6. The value sets left, right, top, bottom, header and footer
-#'   margin in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.
+#' @param margin numeric vector of length 6. The values set left, right, top, bottom, header and footer
+#'   margins in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.
 #' 
 #' @param title_as_heading numeric. Word heading level for the table title. Must be 0 (no heading)
 #'   or one of 1, 2, 3, or 4. Default is 2.
@@ -85,9 +85,9 @@
 #'   Otherwise, the RTF object is returned. Default is TRUE.
 #'  
 #' @details \code{df_to_rtf} creates a formatted RTF file from a data frame input with optional
-#'   colspans in the column headers. See example for how to specify colspans. 
+#'   colspans in the column headers. See examples for how to specify colspans. 
 #'
-#' @returns An RTF file, \code{file_name}.
+#' @returns An RTF file \code{file_name} when \code{output} is TRUE, otherwise an RTF object is returned.
 #'
 #' @examples
 #' df <- data.frame(Col1="1", Col2="2", Col3="3", Col4="4", Col5="5")
@@ -109,7 +109,7 @@
 #' df_to_rtf(df              = df,
 #'           file_name       = "MyColSpanTable.rtf", 
 #'           table_title     = "Table 1. My table",
-#'           header_table0   = c(" ", "Cspan1", "CSpan2"), 
+#'           header_table0   = c(" ", "Cspan1", "Cspan2"), 
 #'           col_widths0     = c(3, 4, 4),
 #'           col_widths1     = c(3, 2, 2, 2, 2),
 #'           col_just0       = c("l", "c", "c"), 
@@ -170,8 +170,8 @@ df_to_rtf <- function(df, file_name, org, header_page, table_title,
   # Check if colspans were entered
   has_colspans <- !missing(header_table0)
   
-  # Return error of required values not entered
-  if(missing(df)) stop("Dataframe 'df' is required.")
+  # Return error if required values not entered
+  if(missing(df)) stop("Data frame 'df' is required.")
   if(missing(file_name)) stop("File save path 'file_name' is required.")  
   if(missing(table_title)) stop("Table caption 'table_title' is required.")  
   if(missing(footer_snapshot)) stop("Footer snapshot 'footer_snapshot' is required.")  
@@ -189,10 +189,10 @@ df_to_rtf <- function(df, file_name, org, header_page, table_title,
     stop("Length of 'col_widths1' must equal number of columns in 'df' (", ncol(df), ").")
   }
   if(!missing(cell_indents) && length(cell_indents) != nrow(df) * ncol(df)){
-    stop("Length of 'cell_indents' must equal nrow(df) * ncol(df) (", nrow(df) * ncol(df), ").")
+    stop("Size of 'cell_indents' must equal nrow(df) * ncol(df) (", nrow(df) * ncol(df), ").")
   }
   
-  # Set-up defaults if not entered
+  # Set up defaults if not entered
   if(missing(org)) org <- ""
   if(missing(header_page)) header_page <- ""
   if(missing(header_table1)) header_table1 <- names(df)
@@ -205,17 +205,17 @@ df_to_rtf <- function(df, file_name, org, header_page, table_title,
 
   # Colspan-specific checks and defaults
   if(has_colspans){
-    # Return error of required values not entered or entered incorrectly
-    if(missing(col_widths0)) stop("Column widths for spanning header 'col_widths0' is required.")
+    # Return error if required values not entered or entered incorrectly
+    if(missing(col_widths0)) stop("Column widths for spanning header 'col_widths0' are required.")
     if(abs(sum(col_widths0) - sum(col_widths1)) > 1e-6) stop("Sum of 'col_widths0' must equal sum of 'col_widths1'.")  
     if(length(header_table0) > ncol(df)) stop("Length of 'header_table0' must be less than or equal to number of columns in 'df'.")
     
-    # Set-up defaults if not entered
+    # Set up defaults if not entered
     if(missing(col_just0)) col_just0 <- rep("l",length(col_widths0))
   }
   
   #-----------------------------------------------------------------------------
-  # Set-up page header and footer
+  # Set up page header and footer
   #-----------------------------------------------------------------------------
   header_page <- .build_header_lines(org, header_page)
   hdr_twips   <- .calc_hdr_twips(orientation, margin)
@@ -293,7 +293,7 @@ df_to_rtf <- function(df, file_name, org, header_page, table_title,
   out <- rtf_encode(out) 
   
   if(title_as_heading %in% 1:4){
-    # Check that title is bold, if not, raise error
+    # Check that title is bold, if not, raise an error
     if(attr(attr_title, "text_format")[1] != "b") stop("Table title must be bold to insert as heading.")
     
     # Insert a stylesheet defining heading style
@@ -309,7 +309,7 @@ df_to_rtf <- function(df, file_name, org, header_page, table_title,
   # Insert tab stop in footer to right-align creation date
   out <- rtf_tabstop(out, twips=hdr_twips, type="footer")
   
-  # Set-up bookmark
+  # Set up bookmark
   if(bookmark){
     bookmark_name <- file_path_sans_ext(basename(file_name))
     out <- rtf_bookmark(out, bookmark_name, bookmark_inc_title)

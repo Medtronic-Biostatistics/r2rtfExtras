@@ -19,7 +19,7 @@
 #'  
 #' @param footer_snapshot character. Data snapshot used, placed in top row of the page footer. Required.
 #' 
-#' @param path_program character. Path to the program that generated the table, e.g., "path/to/program.R",
+#' @param path_program character. Path to the program that generated the figure, e.g., "path/to/program.R",
 #'   placed in second row of the footer. Required. 
 #' 
 #' @param path_output character. Path to the output file, e.g., "path/to/output.rtf",
@@ -40,8 +40,8 @@
 #' @param orientation character. Orientation of the page. Must be one of "portrait" or "landscape".
 #'   Default is "landscape".
 #'  
-#' @param margin numeric vector of length 6. The value sets left, right, top, bottom, header and footer
-#'   margin in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.
+#' @param margin numeric vector of length 6. The values set left, right, top, bottom, header and footer
+#'   margins in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.
 #' 
 #' @param title_as_heading numeric. Word heading level for the figure title. Must be 0 (no heading)
 #'   or one of 1, 2, 3, or 4. Default is 2.
@@ -57,7 +57,7 @@
 #' 
 #' @details \code{fig_to_rtf} creates a formatted RTF file from a figure input.
 #'
-#' @returns An RTF file, \code{file_name}.
+#' @returns An RTF file \code{file_name} when \code{output} is TRUE, otherwise an RTF object is returned.
 #'
 #' @examples
 #' library(ggplot2)
@@ -135,7 +135,7 @@ fig_to_rtf <- function(plot_obj, file_name,
   .check_fig_dim(fig_width, "fig_width")
   .check_fig_dim(fig_height, "fig_height")
   
-  # Set-up defaults if not entered
+  # Set up defaults if not entered
   if(missing(org)) org <- ""
   if(missing(header_page)) header_page <- ""
   if(missing(path_output)) path_output <- .default_path_output(file_name)
@@ -160,7 +160,7 @@ fig_to_rtf <- function(plot_obj, file_name,
   }
   
   #-----------------------------------------------------------------------------
-  # Set-up page header and footer
+  # Set up page header and footer
   #-----------------------------------------------------------------------------
   header_page <- .build_header_lines(org, header_page)
   hdr_twips   <- .calc_hdr_twips(orientation, margin)
@@ -212,7 +212,7 @@ fig_to_rtf <- function(plot_obj, file_name,
   out <- rtf_encode(out, doc_type = "figure") 
   
   if(title_as_heading %in% 1:4){
-    # Check that title is bold, if not, raise error
+    # Check that title is bold, if not, raise an error
     if(attr(attr_title, "text_format")[1] != "b") stop("Figure title must be bold to insert as heading.")
     
     # Insert a stylesheet defining heading style
@@ -228,7 +228,7 @@ fig_to_rtf <- function(plot_obj, file_name,
   # Insert tab stop in footer to right-align creation date
   out <- rtf_tabstop(out, twips=hdr_twips, type="footer")
   
-  # Set-up bookmark
+  # Set up bookmark
   if(bookmark){
     bookmark_name <- file_path_sans_ext(basename(file_name))
     out <- rtf_bookmark(out, bookmark_name, bookmark_inc_title)
