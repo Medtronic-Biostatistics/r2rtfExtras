@@ -113,6 +113,35 @@ test_that("df_to_rtf bookmark matches filename sans extension", {
   expect_true(res_check)
 })
 
+# Two-row data with unique cell text so formatting can be checked per cell
+df_face <- data.frame(Col1 = c("C1R1", "C1R2"), Col2 = c("C2R1", "C2R2"),
+                      Col3 = c("C3R1", "C3R2"), Col4 = c("C4R1", "C4R2"),
+                      Col5 = c("C5R1", "C5R2"))
+
+test_that("df_to_rtf font_face defaults to plain body text", {
+  rtf <- call_df_to_rtf(df = df_face)
+  expect_true(grepl("{\\f5 C1R1}", rtf$body, fixed = TRUE))
+  expect_false(grepl("\\b C1R1", rtf$body, fixed = TRUE))
+})
+
+test_that("df_to_rtf scalar font_face applies to all body cells", {
+  rtf <- call_df_to_rtf(df = df_face, font_face = "b")
+  for (cell in unlist(df_face)) {
+    expect_true(grepl(paste0("{\\f5\\b ", cell, "}"), rtf$body, fixed = TRUE))
+  }
+})
+
+test_that("df_to_rtf matrix font_face applies cell-specific formatting", {
+  fmt <- matrix("", nrow = nrow(df_face), ncol = ncol(df_face))
+  fmt[1, 1] <- "b"
+  fmt[2, 3] <- "i"
+  rtf <- call_df_to_rtf(df = df_face, font_face = fmt)
+  expect_true(grepl("{\\f5\\b C1R1}", rtf$body, fixed = TRUE))
+  expect_true(grepl("{\\f5\\i C3R2}", rtf$body, fixed = TRUE))
+  expect_true(grepl("{\\f5 C1R2}", rtf$body, fixed = TRUE))
+  expect_true(grepl("{\\f5 C2R1}", rtf$body, fixed = TRUE))
+})
+
 test_that("df_to_rtf tab inserts into header and footer", {
   rtf <- call_df_to_rtf(bookmark_inc_title = TRUE)
   res_check <- grepl("header\\n\\{\\\\pard\\\\tqr\\\\tx", rtf$body) &

@@ -54,6 +54,10 @@
 #' 
 #' @param font_family numeric. Font family for the RTF document. Default is 6 (Calibri).
 #'   See \code{r2rtf:::font_type()} for other options.
+#' 
+#' @param font_face character. Font face for the RTF document. Default is NULL for normal.
+#'   See \code{r2rtf:::text_format()} for other options. You may specify cell-specific formatting 
+#'   using a matrix with the same dimensions as \code{df}.
 #'   
 #' @param font_size numeric. Font size for the body of the table, including table text,
 #'   column headers, and table footnote. Default is 10.
@@ -114,6 +118,29 @@
 #'           path_program    = "C:\\\\program\\\\path\\\\code.r",
 #'           path_output     = "C:\\\\output\\\\path\\\\MyColSpanTable.rtf",
 #'           output          = FALSE)
+#' 
+#' # Example: cell specific formatting
+#' df <- data.frame(Col1=c("C1R1", "C1R2"), Col2=c("C2R1", "C2R2"), 
+#'                  Col3=c("C3R1", "C3R2"), Col4=c("C4R1", "C4R2"), 
+#'                  Col5=c("C5R1", "C5R2"))
+#' 
+#' fmt <- matrix("", nrow = nrow(df), ncol = ncol(df))
+#' fmt[1, 1] <- "b"
+#' 
+#' cell_indents      <- matrix(0, nrow = nrow(df), ncol = ncol(df))
+#' cell_indents[2,1] <- 200
+#' 
+#' df_to_rtf(df              = df,
+#'           file_name       = "MyCellSpecificTable.rtf", 
+#'           table_title     = "Table 1. My table",
+#'           font_face       = fmt,
+#'           col_widths1     = c(3, 2, 2, 2, 2),
+#'           col_just1       = c("l", "c", "c", "c", "c"),
+#'           footer_snapshot = "Analysis 2025", 
+#'           path_program    = "C:\\\\program\\\\path\\\\code.r",
+#'           path_output     = "C:\\\\output\\\\path\\\\MyCellSpecificTable.rtf",
+#'           cell_indents    = cell_indents,
+#'           output          = FALSE)
 #'
 #' @importFrom r2rtf rtf_page rtf_page_header rtf_title rtf_colheader rtf_body rtf_footnote rtf_page_footer rtf_encode write_rtf
 #' @importFrom tools file_path_sans_ext
@@ -126,6 +153,7 @@ df_to_rtf <- function(df, file_name, org, header_page, table_title,
                       footnote_table,cell_indents,
                       footer_snapshot, path_program, path_output,
                       font_family=6,
+                      font_face=NULL,
                       font_size=10,
                       font_size_header=10,
                       col_header_bg_color="gray94",
@@ -244,6 +272,7 @@ df_to_rtf <- function(df, file_name, org, header_page, table_title,
                   text_justification = col_just1,
                   border_top = "single",
                   border_bottom = "single",
+                  text_format = font_face,
                   text_font = font_family)
   
   if(!is.null(footnote_table)){

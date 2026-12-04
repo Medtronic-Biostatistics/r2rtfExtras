@@ -129,6 +129,24 @@ test_that("fig_to_rtf bookmark matches filename sans extension", {
   expect_true(res_check)
 })
 
+test_that("fig_to_rtf inserts footnote_figure text", {
+  footnotes <- c("Note A first footnote.", "Note B second footnote.")
+  rtf <- call_fig_to_rtf(footnote_figure = footnotes)
+  body <- paste(rtf$body, collapse = "")
+  for (fn in footnotes) {
+    expect_true(grepl(fn, body, fixed = TRUE))
+  }
+})
+
+test_that("fig_to_rtf omits footnote when footnote_figure is missing", {
+  footnote <- "Note A first footnote."
+  rtf <- call_fig_to_rtf()
+  expect_false(grepl(footnote, paste(rtf$body, collapse = ""), fixed = TRUE))
+  rtf_fn <- call_fig_to_rtf(footnote_figure = footnote)
+  expect_gt(nchar(paste(rtf_fn$body, collapse = "")),
+            nchar(paste(rtf$body, collapse = "")))
+})
+
 test_that("fig_to_rtf tab inserts into header and footer", {
   rtf <- call_fig_to_rtf(bookmark_inc_title = TRUE)
   res_check <- grepl("header\\n\\{\\\\pard\\\\tqr\\\\tx", rtf$body) &
