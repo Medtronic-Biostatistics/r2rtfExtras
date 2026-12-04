@@ -14,6 +14,8 @@
 #' @param header_page character. Header text for the page, typically the name of the study.
 #' 
 #' @param figure_title character. Title of the figure, the figure caption. Required.
+#' 
+#' @param footnote_figure character vector. Footnotes for the figure, if any.
 #'  
 #' @param footer_snapshot character. Data snapshot used, placed in top row of the page footer. Required.
 #' 
@@ -98,7 +100,7 @@
 #' @export
 fig_to_rtf <- function(plot_obj, file_name, 
                        org, header_page, 
-                       figure_title, 
+                       figure_title, footnote_figure,
                        footer_snapshot, path_program, path_output,
                        font_family=6,
                        font_size_header=10,
@@ -137,6 +139,7 @@ fig_to_rtf <- function(plot_obj, file_name,
   if(missing(org)) org <- ""
   if(missing(header_page)) header_page <- ""
   if(missing(path_output)) path_output <- .default_path_output(file_name)
+  if(missing(footnote_figure)) footnote_figure <- NULL
 
   #-----------------------------------------------------------------------------
   # Write figure to temp png
@@ -187,6 +190,12 @@ fig_to_rtf <- function(plot_obj, file_name,
                          text_justification="l",
                          text_font = font_family,
                          text_format = "b")
+  
+  if(!is.null(footnote_figure)){
+    out <- rtf_footnote(out,
+                        footnote = footnote_figure,
+                        text_font = font_family)
+  }
   
   out <- rtf_page_footer(out, 
                          text               = footer_page,

@@ -10,6 +10,7 @@ fig_to_rtf(
   org,
   header_page,
   figure_title,
+  footnote_figure,
   footer_snapshot,
   path_program,
   path_output,
@@ -40,6 +41,8 @@ left-aligned on the same line as the right-aligned page number. Default is "" (n
 \item{header_page}{character. Header text for the page, typically the name of the study.}
 
 \item{figure_title}{character. Title of the figure, the figure caption. Required.}
+
+\item{footnote_figure}{character vector. Footnotes for the figure, if any.}
 
 \item{footer_snapshot}{character. Data snapshot used, placed in top row of the page footer. Required.}
 
