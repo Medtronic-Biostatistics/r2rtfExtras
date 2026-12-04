@@ -10,6 +10,7 @@ fig_to_rtf(
   org,
   header_page,
   figure_title,
+  footnote_figure,
   footer_snapshot,
   path_program,
   path_output,
@@ -26,7 +27,10 @@ fig_to_rtf(
 )
 }
 \arguments{
-\item{plot_obj}{plot object. An object of class `ggplot` or `recordedplot`.}
+\item{plot_obj}{plot object. An object of class `ggplot` or `recordedplot`.
+`ggplot` objects are rendered with \code{ggplot2::ggsave()}; `recordedplot` objects
+(e.g., from \code{grDevices::recordPlot()}) are rendered with \code{grDevices::png()}
+and \code{grDevices::replayPlot()}.}
 
 \item{file_name}{character. File path where the RTF file will be saved. Required.
 Strongly suggested to not include spaces in the file name to avoid issues with the bookmark functionality.}
@@ -38,9 +42,11 @@ left-aligned on the same line as the right-aligned page number. Default is "" (n
 
 \item{figure_title}{character. Title of the figure, the figure caption. Required.}
 
+\item{footnote_figure}{character vector. Footnotes for the figure, if any.}
+
 \item{footer_snapshot}{character. Data snapshot used, placed in top row of the page footer. Required.}
 
-\item{path_program}{character. Path to the program that generated the table, e.g., "path/to/program.R",
+\item{path_program}{character. Path to the program that generated the figure, e.g., "path/to/program.R",
 placed in second row of the footer. Required.}
 
 \item{path_output}{character. Path to the output file, e.g., "path/to/output.rtf",
@@ -51,30 +57,30 @@ See \code{r2rtf:::font_type()} for other options.}
 
 \item{font_size_header}{numeric. Font size for the header and footer text. Default is 10.}
 
-\item{fig_width}{numeric. Width of the figure in inches. Default is 5.}
+\item{fig_width}{numeric. Width of the figure in inches. Must be a single positive number. Default is 5.}
 
-\item{fig_height}{numeric. Height of the figure in inches. Default is 5.}
+\item{fig_height}{numeric. Height of the figure in inches. Must be a single positive number. Default is 5.}
 
-\item{orientation}{character. Orientation of the page, either "portrait" or "landscape". Default is "landscape".}
+\item{orientation}{character. Orientation of the page. Must be one of "portrait" or "landscape".
+Default is "landscape".}
 
-\item{margin}{numeric vector. The value sets left, right, top, bottom, header and footer margin in order.
-Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.}
+\item{margin}{numeric vector of length 6. The values set left, right, top, bottom, header and footer
+margins in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.}
 
-\item{title_as_heading}{numeric. If non-missing, the table title will be inserted as a Word heading style.
-Expected input is a value of 1, 2, 3, or 4. Default is 2. If no title style desired, set to 0 
-or do not specify in the function call.}
+\item{title_as_heading}{numeric. Word heading level for the figure title. Must be 0 (no heading)
+or one of 1, 2, 3, or 4. Default is 2.}
 
 \item{bookmark}{logical. If TRUE, a bookmark will be created in the RTF file with the same name as the 
 file (without extension).}
 
 \item{bookmark_inc_title}{logical. If TRUE, the bookmark will be placed in the RTF file 
-such that the title of the table is included. Otherwise, the title is excluded. Default is FALSE.}
+such that the title of the figure is included. Otherwise, the title is excluded. Default is FALSE.}
 
 \item{output}{logical. If TRUE, the RTF file will be written to the location specified in \code{file_name}.
 Otherwise, the RTF object is returned. Default is TRUE.}
 }
 \value{
-An RTF file, \code{file_name}.
+An RTF file \code{file_name} when \code{output} is TRUE, otherwise an RTF object is returned.
 }
 \description{
 \code{fig_to_rtf} is a convenience wrapper around \code{r2rtf} functionality
@@ -98,6 +104,22 @@ fig_to_rtf(plot_obj        = plt,
            path_output     = "C:\\\\\\\\output\\\\\\\\path\\\\\\\\MyFigure.rtf",
            fig_width       = 7, 
            fig_height      = 3.2,
+           output          = FALSE)
+
+# Base R plot captured with recordPlot()
+grDevices::pdf(NULL)
+grDevices::dev.control("enable")
+plot(mtcars$mpg, mtcars$disp, pch = 16)
+plt_record <- grDevices::recordPlot()
+invisible(grDevices::dev.off())
+
+fig_to_rtf(plot_obj        = plt_record,
+           file_name       = "MyRecordedFigure.rtf", 
+           figure_title    = "Figure 2. My recorded figure",
+           footer_snapshot = "Analysis 2025", 
+           path_program    = "C:\\\\\\\\program\\\\\\\\path\\\\\\\\code.r",
+           fig_width       = 7, 
+           fig_height      = 5,
            output          = FALSE)
 
 }

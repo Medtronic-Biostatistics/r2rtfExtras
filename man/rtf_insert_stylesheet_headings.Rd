@@ -2,7 +2,7 @@
 % Please edit documentation in R/rtf_insert_stylesheet_headings.R
 \name{rtf_insert_stylesheet_headings}
 \alias{rtf_insert_stylesheet_headings}
-\title{Insert Stylesheet for Heading into an RTF file}
+\title{Insert stylesheet for heading into an RTF file}
 \usage{
 rtf_insert_stylesheet_headings(rtf)
 }

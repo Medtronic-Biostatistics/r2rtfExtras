@@ -2,7 +2,7 @@
 % Please edit documentation in R/df_to_rtf.R
 \name{df_to_rtf}
 \alias{df_to_rtf}
-\title{Output a dataframe to a table in RTF with opinionated formatting.}
+\title{Output a data frame to a table in RTF with opinionated formatting.}
 \usage{
 df_to_rtf(
   df,
@@ -23,6 +23,7 @@ df_to_rtf(
   path_program,
   path_output,
   font_family = 6,
+  font_face = NULL,
   font_size = 10,
   font_size_header = 10,
   col_header_bg_color = "gray94",
@@ -35,10 +36,10 @@ df_to_rtf(
 )
 }
 \arguments{
-\item{df}{data.frame. Dataframe to be output to RTF. Required.}
+\item{df}{data.frame. Data frame to be output to RTF. Required.}
 
 \item{file_name}{character. File path where the RTF file will be saved. Required.
-Strongly suggested to not include spaces in the file name to avoid issues with the bookmark functionality.}
+It is recommended to not include spaces in the file name to avoid issues with the bookmark functionality.}
 
 \item{org}{character. Organization name, placed in the top line of the page header,
 left-aligned on the same line as the right-aligned page number. Default is "" (no organization name).}
@@ -48,16 +49,17 @@ left-aligned on the same line as the right-aligned page number. Default is "" (n
 \item{table_title}{character. Title of the table, the table caption. Required.}
 
 \item{header_table0}{character vector. Column spanning header for the table. Length of vector
-must be less than number of columns in \code{df}. Optional.}
+should be less than number of columns in \code{df}. Optional.}
 
 \item{header_table1}{character vector. Column headers for the table. Length of vector
-must equal number of columns in \code{df}. Required.}
+must equal number of columns in \code{df}.}
 
 \item{col_widths0}{numeric vector. Relative widths for the column spanning header.
 Optional. Only used if \code{header_table0} is entered. The total sum of 
 \code{col_widths0} must equal the total sum of \code{col_widths1}.}
 
-\item{col_widths1}{numeric vector. Relative widths for the column headers.}
+\item{col_widths1}{numeric vector. Relative widths for the column headers. Length of vector
+must equal number of columns in \code{df}. Default is equal widths.}
 
 \item{col_just0}{character vector. Justification for the column spanning header.
 Optional. Only used if \code{header_table0} is entered.}
@@ -70,9 +72,10 @@ Optional. Length of vector must equal number of columns in \code{df}.}
 \item{footnote_table}{character vector. Footnotes for the table, if any.}
 
 \item{cell_indents}{numeric vector. Indentation for each cell in the table, in twips. Default
-is 0, no indentation. \code{cell_indents} must be a vector of length \code{nrow(df)*ncol(df)}.
-The first value controls the indentation of the cell at row 1, column 1; the second value
-controls the indentation of the cell at row 1, column 2; and so on.}
+is 0, no indentation. If supplied, \code{cell_indents} must be a vector of length
+\code{nrow(df)*ncol(df)}; or a matrix with same dimensions as \code{df}.
+With vector input, the first value controls the indentation of the cell at row 1, column 1; 
+the second value controls the indentation of the cell at row 1, column 2; and so on.}
 
 \item{footer_snapshot}{character. Data snapshot used, placed in top row of the page footer. Required.}
 
@@ -85,6 +88,10 @@ placed in third row of the footer. If not entered, will use \code{file_name}.}
 \item{font_family}{numeric. Font family for the RTF document. Default is 6 (Calibri).
 See \code{r2rtf:::font_type()} for other options.}
 
+\item{font_face}{character. Font face for the RTF document. Default is NULL for normal.
+See \code{r2rtf:::text_format()} for other options. You may specify cell-specific formatting 
+using a matrix with the same dimensions as \code{df}.}
+
 \item{font_size}{numeric. Font size for the body of the table, including table text,
 column headers, and table footnote. Default is 10.}
 
@@ -92,14 +99,14 @@ column headers, and table footnote. Default is 10.}
 
 \item{col_header_bg_color}{character. Background color for the column header rows, default is \code{"gray94"}.}
 
-\item{orientation}{character. Orientation of the page, either "portrait" or "landscape". Default is "landscape".}
+\item{orientation}{character. Orientation of the page. Must be one of "portrait" or "landscape".
+Default is "landscape".}
 
-\item{margin}{numeric vector. The value sets left, right, top, bottom, header and footer margin in order.
-Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.}
+\item{margin}{numeric vector of length 6. The values set left, right, top, bottom, header and footer
+margins in order. Default is \code{c(1, 1, 0.75, 0.75, 0.5, 0.5)}.}
 
-\item{title_as_heading}{numeric. If non-missing, the table title will be inserted as a Word heading style.
-Expected input is a value of 1, 2, 3, or 4. Default is 2. If no title style desired, set to 0 
-or do not specify in the function call.}
+\item{title_as_heading}{numeric. Word heading level for the table title. Must be 0 (no heading)
+or one of 1, 2, 3, or 4. Default is 2.}
 
 \item{bookmark}{logical. If TRUE, a bookmark will be created in the RTF file with the same name as the 
 file (without extension).}
@@ -111,15 +118,15 @@ such that the title of the table is included. Otherwise, the title is excluded. 
 Otherwise, the RTF object is returned. Default is TRUE.}
 }
 \value{
-An RTF file, \code{file_name}.
+An RTF file \code{file_name} when \code{output} is TRUE, otherwise an RTF object is returned.
 }
 \description{
 \code{df_to_rtf} is a convenience wrapper around \code{r2rtf} functionality
-  for outputting an RTF table, and optionally with at least one colspan in the column headers.
+  for outputting an RTF table, optionally with one or more column-spanning headers.
 }
 \details{
 \code{df_to_rtf} creates a formatted RTF file from a data frame input with optional
-  colspans in the column headers. See example for how to specify colspans.
+  colspans in the column headers. See examples for how to specify colspans.
 }
 \examples{
 df <- data.frame(Col1="1", Col2="2", Col3="3", Col4="4", Col5="5")
@@ -141,7 +148,7 @@ df_to_rtf(df              = df,
 df_to_rtf(df              = df,
           file_name       = "MyColSpanTable.rtf", 
           table_title     = "Table 1. My table",
-          header_table0   = c(" ", "Cspan1", "CSpan2"), 
+          header_table0   = c(" ", "Cspan1", "Cspan2"), 
           col_widths0     = c(3, 4, 4),
           col_widths1     = c(3, 2, 2, 2, 2),
           col_just0       = c("l", "c", "c"), 
@@ -149,6 +156,29 @@ df_to_rtf(df              = df,
           footer_snapshot = "Analysis 2025", 
           path_program    = "C:\\\\\\\\program\\\\\\\\path\\\\\\\\code.r",
           path_output     = "C:\\\\\\\\output\\\\\\\\path\\\\\\\\MyColSpanTable.rtf",
+          output          = FALSE)
+
+# Example: cell specific formatting
+df <- data.frame(Col1=c("C1R1", "C1R2"), Col2=c("C2R1", "C2R2"), 
+                 Col3=c("C3R1", "C3R2"), Col4=c("C4R1", "C4R2"), 
+                 Col5=c("C5R1", "C5R2"))
+
+fmt <- matrix("", nrow = nrow(df), ncol = ncol(df))
+fmt[1, 1] <- "b"
+
+cell_indents      <- matrix(0, nrow = nrow(df), ncol = ncol(df))
+cell_indents[2,1] <- 200
+
+df_to_rtf(df              = df,
+          file_name       = "MyCellSpecificTable.rtf", 
+          table_title     = "Table 1. My table",
+          font_face       = fmt,
+          col_widths1     = c(3, 2, 2, 2, 2),
+          col_just1       = c("l", "c", "c", "c", "c"),
+          footer_snapshot = "Analysis 2025", 
+          path_program    = "C:\\\\\\\\program\\\\\\\\path\\\\\\\\code.r",
+          path_output     = "C:\\\\\\\\output\\\\\\\\path\\\\\\\\MyCellSpecificTable.rtf",
+          cell_indents    = cell_indents,
           output          = FALSE)
 
 }

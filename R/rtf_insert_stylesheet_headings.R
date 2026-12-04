@@ -1,4 +1,4 @@
-#' Insert Stylesheet for Heading into an RTF file
+#' Insert stylesheet for heading into an RTF file
 #' 
 #' \code{rtf_insert_stylesheet_headings} inserts a stylesheet defining heading   
 #'   levels 1 through 4 into an RTF file created by \code{r2rtf::rtf_encode}. 
@@ -29,7 +29,7 @@ rtf_insert_stylesheet_headings <- function(rtf){
   if(length(rtf) != 3) stop("Input 'rtf' must be of length 3.")
   if(!all(names(rtf) == c("start","body","end"))) stop("Input 'rtf' must have elements start, body, and end.")
 
-  # Define style sheet through heading level 4
+  # Define stylesheet through heading level 4
   stylesheet <- "\n{\\stylesheet{\\s1 heading 1;}
 {\\s2 heading 2;}
 {\\s3 heading 3;}

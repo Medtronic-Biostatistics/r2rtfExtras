@@ -13,10 +13,10 @@ rtf_bookmark(rtf, bookmark, inc_title = FALSE)
 that does not contain spaces.}
 
 \item{inc_title}{logical. If TRUE, the bookmark will include the table or figure title. 
-Otherwise, if FALSE, the title will omitted. Default is FALSE.}
+Otherwise, if FALSE, the title will be omitted. Default is FALSE.}
 }
 \value{
-The input RTF object with the modified start and end elements
+The input RTF object with the modified start and end elements.
 }
 \description{
 \code{rtf_bookmark} inserts an RTF bookmark around the RTF body contents.

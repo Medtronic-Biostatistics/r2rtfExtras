@@ -1,4 +1,4 @@
-#' Transform RTF Title to Heading
+#' Transform RTF title to heading
 #' 
 #' \code{rtf_insert_heading} transforms the RTF title into a specified heading style.
 #'
@@ -11,10 +11,10 @@
 #' @param font_family integer. The font family number used in the RTF.
 #'  
 #' @details \code{rtf_insert_heading} modifies the RTF body to change the title 
-#'   into the specified heading style. Note that a stylesheet 
-#'   with defined heading level must be present and the title must be bold.
+#'   into the specified heading style. Note that a stylesheet defining the heading 
+#'   level must be present and the title must be bold.
 #'
-#' @returns The input RTF object with the modified body
+#' @returns The input RTF object with the modified body.
 #' 
 #' @examples
 #' # Create a simple RTF object
@@ -44,7 +44,7 @@ rtf_insert_heading <- function(rtf, heading_level, caption, font_family){
   
   head_style <- paste0("\\s", heading_level)
   
-  # Check that head_level is defined in the stylesheet
+  # Check that head_style is defined in the stylesheet
   if(!grepl(head_style, rtf$start)){
     msg_hl <- sprintf("RTF must have an s%s style defined.", heading_level) 
     stop(msg_hl)

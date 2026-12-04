@@ -17,8 +17,8 @@ resource_files:
 
 ## Introduction
 
-This vignette demonstrates how to output dataframes to RTF using the
-`df_to_rtf` function. The `df_to_rtf` function takes a dataframe as input and 
+This vignette demonstrates how to output data frames to RTF using the
+`df_to_rtf` function. The `df_to_rtf` function takes a data frame as input and 
 outputs an RTF, the format of which is fairly opinionated, as you will see.
 
 ## Get started
@@ -58,7 +58,7 @@ You should also notice in the output:
 
 - The page header is largely empty as it only includes the page number.
 - The table column names are not very informative.
-- The page footer Output Name is less than desirable.
+- The page footer output name is less than desirable.
 
 Let's improve on these issues to generate a more informative RTF:
 
@@ -87,7 +87,7 @@ Finally, a few things that are not readily apparent. By default, the
 
 - A stylesheet that allows for setting the table title to a heading style of level 1 through 4.
 - A table title that is set to the heading style of level 2 by default and is recognized by Word.
-- Bookmark start and end tags around the table. Very useful for auto-linking within other documents.
+- Bookmark start and end tags around the table. This is very useful for auto-linking within other documents.
 
 
 ## Tables with column spanning headers
@@ -156,8 +156,8 @@ df_to_rtf(df              = df,
 knitr::include_graphics("pdf/MyColSpanTableProblem.pdf")
 ```
 
-As you can see above, the spanning header row, Performance, has a right border
-that is sligthly misaligned due to inconsistency between the `col_widths0` and 
+As you can see above, the spanning header, Performance, has a right border
+that is slightly misaligned due to inconsistency between the `col_widths0` and 
 `col_widths1` arguments.
 
 For more information on inputs, check out the function documentation `?df_to_rtf`.

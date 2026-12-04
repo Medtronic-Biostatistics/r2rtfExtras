@@ -21,7 +21,7 @@ outputs an RTF, the format of which is fairly opinionated, as you will see.
 
 ## Get started
 
-First load the package and format some example data.
+First load the package and create an example plot.
 
 ```{r setup, message=FALSE, warning=FALSE, eval=FALSE}
 library(ggplot2)
@@ -55,15 +55,14 @@ knitr::include_graphics("pdf/MyFigure.pdf")
 
 
 It is also possible to output figures created using base R plotting capabilities.
-You can record the plot using `recordPlot()`, a function from the `grDevices` packages,
-set the class, and output. An example is shown below.
+Record the plot using `recordPlot()`, a function from the `grDevices` package,
+and pass the resulting `recordedplot` object directly. An example is shown below.
 
 
 ```{r example2, message=FALSE, warning=FALSE, eval=FALSE}
 
 plot(mtcars$mpg, mtcars$disp, pch=16)
 plt_record <- recordPlot()
-class(plt_record) <- c(class(plt_record), "ggplot")
 
 fig_to_rtf(plot_obj        = plt_record,
            file_name       = "MyRecordedFigure.rtf", 
